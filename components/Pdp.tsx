@@ -197,6 +197,9 @@ function SizeGrid({
               }`}
             >
               <span>{gender === "men" ? s.sizeMen : s.sizeWomen}</span>
+              {s.inStock && s.status === "low_stock" && (
+                <span className="text-[11px] leading-3 text-red-600">Only few left</span>
+              )}
               {!s.inStock && (
                 <>
                   <span className="sr-only">Sold out</span>
