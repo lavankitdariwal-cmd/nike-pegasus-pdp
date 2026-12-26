@@ -1,0 +1,293 @@
+"use client";
+
+import { useRef, useState } from "react";
+import ShoeArt from "./ShoeArt";
+import {
+  product,
+  salePrice,
+  sizes,
+  reviewSummary,
+  reviews,
+  specTabs,
+} from "@/data/product";
+
+const slides = [
+  { tone: "#ececec", flip: false },
+  { tone: "#e2e2e2", flip: true },
+  { tone: "#f3f1ea", flip: false },
+  { tone: "#dcdcdc", flip: true },
+];
+
+const fmt = (n: number) => `$${n.toFixed(2)}`;
+
+function Star({ filled }: { filled: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+      <path
+        d="M10 1.8l2.4 5.2 5.7.6-4.3 3.8 1.2 5.6L10 14l-5 3 1.2-5.6L1.9 7.6l5.7-.6z"
+        fill={filled ? "#111" : "none"}
+        stroke="#111"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <span className="inline-flex" aria-label={`${value} out of 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star key={i} filled={i <= Math.round(value)} />
+      ))}
+    </span>
+  );
+}
+
+function Gallery() {
+  const [index, setIndex] = useState(0);
+
+  const goToReviews = () =>
+    document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
+
+  return (
+    <section className="relative h-[min(65svh,560px)] min-h-[420px] bg-neutral-200">
+      <div
+        className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setIndex(Math.round(el.scrollLeft / el.clientWidth));
+        }}
+      >
+        {slides.map((s, i) => (
+          <div key={i} className="h-full w-full shrink-0 snap-center">
+            <ShoeArt tone={s.tone} flip={s.flip} />
+          </div>
+        ))}
+      </div>
+
+      {/* Review indicator sits on the images, visible without scrolling */}
+      <button
+        type="button"
+        onClick={goToReviews}
+        className="absolute bottom-4 left-4 flex h-8 items-center gap-2 rounded-full bg-white px-3 font-semibold shadow-sm"
+        aria-label={`Rated ${reviewSummary.rating} from ${reviewSummary.count} reviews. Go to reviews`}
+      >
+        <Star filled />
+        {reviewSummary.rating}
+        <span className="font-normal text-neutral-500">({reviewSummary.count})</span>
+      </button>
+
+      <div className="absolute bottom-5 right-4 flex gap-1.5" aria-hidden>
+        {slides.map((_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-black" : "bg-black/25"}`}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SizeGrid({
+  selected,
+  onSelect,
+  error,
+}: {
+  selected: string | null;
+  onSelect: (sku: string) => void;
+  error: boolean;
+}) {
+  return (
+    <section id="sizes" className="scroll-mt-4 px-4 pt-8">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="font-semibold">Select size</h2>
+        <span className="text-neutral-500">Men&apos;s / Women&apos;s US</span>
+      </div>
+      {error && (
+        <p role="alert" className="mb-3 font-semibold">
+          Please select a size.
+        </p>
+      )}
+      <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Size">
+        {sizes.map((s) => {
+          const isSelected = selected === s.sku;
+          return (
+            <button
+              key={s.sku}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
+              aria-disabled={!s.inStock}
+              disabled={!s.inStock}
+              onClick={() => onSelect(s.sku)}
+              className={`relative flex h-11 flex-col items-center justify-center overflow-hidden rounded-full border bg-white leading-4 ${
+                !s.inStock
+                  ? "border-neutral-200 text-neutral-400"
+                  : isSelected
+                    ? "border-black text-black ring-1 ring-black"
+                    : "border-neutral-300 text-black active:border-black"
+              }`}
+            >
+              <span>M {s.sizeMen}</span>
+              <span className={s.inStock ? "text-neutral-500" : ""}>W {s.sizeWomen}</span>
+              {!s.inStock && (
+                <>
+                  <span className="sr-only">Sold out</span>
+                  <svg
+                    className="pointer-events-none absolute inset-0 h-full w-full"
+                    preserveAspectRatio="none"
+                    viewBox="0 0 100 100"
+                    aria-hidden
+                  >
+                    <line x1="0" y1="0" x2="100" y2="100" stroke="#d4d4d4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                    <line x1="100" y1="0" x2="0" y2="100" stroke="#d4d4d4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                  </svg>
+                </>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function TechSpecs() {
+  const [active, setActive] = useState(specTabs[0].id);
+  const tab = specTabs.find((t) => t.id === active)!;
+  return (
+    <section className="px-4 pt-10">
+      <h2 className="mb-3 font-semibold">Tech specs</h2>
+      <div role="tablist" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        {specTabs.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            type="button"
+            aria-selected={t.id === active}
+            onClick={() => setActive(t.id)}
+            className={`h-9 shrink-0 rounded-full border px-4 ${
+              t.id === active
+                ? "border-neutral-100 bg-neutral-100 font-semibold"
+                : "border-neutral-300 bg-white"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <ul role="tabpanel" className="mt-4 list-disc space-y-2 pl-5">
+        {tab.items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Reviews() {
+  return (
+    <section id="reviews" className="scroll-mt-4 px-4 pt-10">
+      <h2 className="mb-1 font-semibold">Reviews</h2>
+      <p className="mb-4 flex items-center gap-2">
+        <Stars value={reviewSummary.rating} />
+        <span className="font-semibold">{reviewSummary.rating}</span>
+        <span className="text-neutral-500">{reviewSummary.count} reviews</span>
+      </p>
+      <ul className="divide-y divide-neutral-200 border-t border-neutral-200">
+        {reviews.map((r) => (
+          <li key={r.id} className="py-4">
+            <Stars value={r.rating} />
+            <p className="mt-1 font-semibold">{r.title}</p>
+            <p className="mt-1 text-neutral-700">{r.body}</p>
+            <p className="mt-2 text-neutral-500">
+              {r.name} · {r.date}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function Pdp() {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [sizeError, setSizeError] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const addToBag = () => {
+    if (!selected) {
+      setSizeError(true);
+      document.getElementById("sizes")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    setAdded(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAdded(false), 2000);
+  };
+
+  return (
+    <div className="mx-auto min-h-svh w-full min-w-[375px] max-w-[430px] bg-white pb-28 shadow-sm">
+      <Gallery />
+
+      <section className="px-4 pt-6">
+        <h1 className="text-xl font-semibold leading-7">{product.name}</h1>
+        <p className="text-neutral-500">{product.colorway}</p>
+        <div className="mt-3 flex items-center gap-2">
+          <span className="font-semibold">{fmt(salePrice)}</span>
+          <span className="text-neutral-500 line-through">{fmt(product.price)}</span>
+          <span className="rounded-full bg-neutral-100 px-2 font-semibold">
+            {product.offerPercent}% off
+          </span>
+        </div>
+      </section>
+
+      <SizeGrid
+        selected={selected}
+        error={sizeError && !selected}
+        onSelect={(sku) => {
+          setSelected(sku);
+          setSizeError(false);
+        }}
+      />
+      <TechSpecs />
+      <Reviews />
+
+      {/* Sticky action bar */}
+      <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full min-w-[375px] max-w-[430px] border-t border-neutral-200 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <p className="h-5 text-center font-semibold" aria-live="polite">
+          {added ? "Added to bag" : ""}
+        </p>
+        <div className="mt-1 flex gap-2">
+          <button
+            type="button"
+            onClick={addToBag}
+            className="h-12 flex-1 rounded-full bg-black font-semibold text-white active:bg-neutral-800"
+          >
+            Add to bag
+          </button>
+          <button
+            type="button"
+            aria-pressed={saved}
+            onClick={() => setSaved((v) => !v)}
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-black bg-white font-semibold active:bg-neutral-100"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
+              <path
+                d="M12 20.5s-7.5-4.6-9-9.4C2 8 3.8 5.5 6.6 5.5c1.9 0 3.5 1 5.4 3 1.9-2 3.5-3 5.4-3 2.8 0 4.6 2.5 3.6 5.6-1.5 4.8-9 9.4-9 9.4z"
+                fill={saved ? "#111" : "none"}
+                stroke="#111"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {saved ? "Saved" : "Save for later"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
