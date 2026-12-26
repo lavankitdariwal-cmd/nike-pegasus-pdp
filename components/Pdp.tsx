@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import PdpSkeleton from "./PdpSkeleton";
 import {
   product,
   salePrice,
@@ -10,6 +11,17 @@ import {
   specTabs,
   colors,
 } from "@/data/product";
+
+const MIN_SKELETON_MS = 800;
+
+function preloadImage(src: string) {
+  return new Promise<void>((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve();
+    img.onerror = () => resolve(); // never block the page on a broken image
+    img.src = src;
+  });
+}
 
 const fmt = (n: number) => `$${n.toFixed(2)}`;
 
@@ -254,6 +266,24 @@ export default function Pdp() {
   const [saved, setSaved] = useState(false);
   const [colorId, setColorId] = useState(colors[0].id);
   const color = colors.find((c) => c.id === colorId)!;
+  const [ready, setReady] = useState(false);
+
+  // Show the skeleton until every image and the fonts have loaded.
+  useEffect(() => {
+    let cancelled = false;
+    const allImages = colors.flatMap((c) => c.images);
+    Promise.all([
+      ...allImages.map(preloadImage),
+      document.fonts ? document.fonts.ready : Promise.resolve(),
+      new Promise((r) => setTimeout(r, MIN_SKELETON_MS)),
+    ]).then(() => {
+      if (!cancelled) setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const addToBag = () => {
@@ -266,6 +296,8 @@ export default function Pdp() {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), 2000);
   };
+
+  if (!ready) return <PdpSkeleton />;
 
   return (
     <div className="mx-auto min-h-svh w-full min-w-[375px] max-w-[430px] bg-white pb-28 shadow-sm">
