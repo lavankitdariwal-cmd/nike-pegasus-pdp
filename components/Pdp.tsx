@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import ShoeArt from "./ShoeArt";
 import {
   product,
   salePrice,
@@ -9,14 +8,8 @@ import {
   reviewSummary,
   reviews,
   specTabs,
+  colors,
 } from "@/data/product";
-
-const slides = [
-  { tone: "#ececec", flip: false },
-  { tone: "#e2e2e2", flip: true },
-  { tone: "#f3f1ea", flip: false },
-  { tone: "#dcdcdc", flip: true },
-];
 
 const fmt = (n: number) => `$${n.toFixed(2)}`;
 
@@ -43,25 +36,30 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-function Gallery() {
+function Gallery({ images, alt }: { images: string[]; alt: string }) {
   const [index, setIndex] = useState(0);
 
   const goToReviews = () =>
     document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <section className="relative h-[min(65svh,560px)] min-h-[420px] bg-neutral-200">
+    <section className="relative h-[min(65svh,560px)] min-h-[420px] bg-[#f1f1f1]">
       <div
+        key={images[0]}
         className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
         onScroll={(e) => {
           const el = e.currentTarget;
           setIndex(Math.round(el.scrollLeft / el.clientWidth));
         }}
       >
-        {slides.map((s, i) => (
-          <div key={i} className="h-full w-full shrink-0 snap-center">
-            <ShoeArt tone={s.tone} flip={s.flip} />
-          </div>
+        {images.map((src, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={src}
+            src={src}
+            alt={`${alt}, view ${i + 1}`}
+            className="h-full w-full shrink-0 snap-center bg-[#f1f1f1] object-contain"
+          />
         ))}
       </div>
 
@@ -77,12 +75,50 @@ function Gallery() {
         <span className="font-normal text-neutral-500">({reviewSummary.count})</span>
       </button>
 
+      {images.length > 1 && (
       <div className="absolute bottom-5 right-4 flex gap-1.5" aria-hidden>
-        {slides.map((_, i) => (
+        {images.map((_, i) => (
           <span
             key={i}
             className={`h-1.5 w-1.5 rounded-full ${i === index ? "bg-black" : "bg-black/25"}`}
           />
+        ))}
+      </div>
+      )}
+    </section>
+  );
+}
+
+function ColorPicker({
+  selectedId,
+  onSelect,
+}: {
+  selectedId: string;
+  onSelect: (id: string) => void;
+}) {
+  const current = colors.find((c) => c.id === selectedId)!;
+  return (
+    <section className="px-4 pt-8">
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="font-semibold">Select color</h2>
+        <span className="text-neutral-500">{current.name}</span>
+      </div>
+      <div className="flex gap-2" role="radiogroup" aria-label="Color">
+        {colors.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="radio"
+            aria-checked={c.id === selectedId}
+            aria-label={c.name}
+            onClick={() => onSelect(c.id)}
+            className={`h-14 w-14 overflow-hidden rounded-xl border bg-[#f1f1f1] p-1 ${
+              c.id === selectedId ? "border-black ring-1 ring-black" : "border-neutral-300"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={c.images[0]} alt="" className="h-full w-full object-contain" />
+          </button>
         ))}
       </div>
     </section>
@@ -216,6 +252,8 @@ export default function Pdp() {
   const [sizeError, setSizeError] = useState(false);
   const [added, setAdded] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [colorId, setColorId] = useState(colors[0].id);
+  const color = colors.find((c) => c.id === colorId)!;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const addToBag = () => {
@@ -231,20 +269,21 @@ export default function Pdp() {
 
   return (
     <div className="mx-auto min-h-svh w-full min-w-[375px] max-w-[430px] bg-white pb-28 shadow-sm">
-      <Gallery />
+      <Gallery images={color.images} alt={`${product.name} ${color.name}`} />
 
       <section className="px-4 pt-6">
         <h1 className="text-xl font-semibold leading-7">{product.name}</h1>
-        <p className="text-neutral-500">{product.colorway}</p>
+        <p className="text-neutral-500">{color.name}</p>
         <div className="mt-3 flex items-center gap-2">
           <span className="font-semibold">{fmt(salePrice)}</span>
           <span className="text-neutral-500 line-through">{fmt(product.price)}</span>
-          <span className="rounded-full bg-neutral-100 px-2 font-semibold">
+          <span className="rounded-full bg-green-100 px-2 font-semibold text-green-800">
             {product.offerPercent}% off
           </span>
         </div>
       </section>
 
+      <ColorPicker selectedId={colorId} onSelect={setColorId} />
       <SizeGrid
         selected={selected}
         error={sizeError && !selected}
@@ -264,13 +303,6 @@ export default function Pdp() {
         <div className="mt-1 flex gap-2">
           <button
             type="button"
-            onClick={addToBag}
-            className="h-12 flex-1 rounded-full bg-black font-semibold text-white active:bg-neutral-800"
-          >
-            Add to bag
-          </button>
-          <button
-            type="button"
             aria-pressed={saved}
             onClick={() => setSaved((v) => !v)}
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-black bg-white font-semibold active:bg-neutral-100"
@@ -285,6 +317,13 @@ export default function Pdp() {
               />
             </svg>
             {saved ? "Saved" : "Save for later"}
+          </button>
+          <button
+            type="button"
+            onClick={addToBag}
+            className="h-12 flex-1 rounded-full bg-black font-semibold text-white active:bg-neutral-800"
+          >
+            Add to bag
           </button>
         </div>
       </div>

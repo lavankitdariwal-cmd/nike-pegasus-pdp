@@ -51,3 +51,11 @@ export const specTabs = [
   { id: "dimensions", label: "Dimensions", items: ["Weight: approx. 280 g (men's US 9)", "Heel-to-toe drop: 10 mm", "Available in men's US 3.5 to 16"] },
   { id: "manufacturer", label: "Manufacturer", items: ["Brand: Nike", "Style code: HV7521-001", "Colourway: Black/White-Volt"] },
 ];
+
+// Colours and their images. The first colour uses the five gallery images;
+// the others have one image each for now. Colour names are sample labels.
+export const colors = [
+  { id: "black-red", name: "Black/Red", images: ["pegasus-007_1", "pegasus-007_2", "pegasus-007_3", "pegasus-007_4", "pegasus-007_7"] },
+  { id: "black-blue", name: "Black/Blue", images: ["pegasus-006_1"] },
+  { id: "white-blue", name: "White/Blue", images: ["pegasus-105_1"] },
+].map((c) => ({ ...c, images: c.images.map((i) => `/images/${i}.avif`) }));
