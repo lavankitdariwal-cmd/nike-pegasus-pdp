@@ -146,18 +146,37 @@ function SizeGrid({
   onSelect: (sku: string) => void;
   error: boolean;
 }) {
+  const [gender, setGender] = useState<"men" | "women">("men");
   return (
     <section id="sizes" className="scroll-mt-4 px-4 pt-8">
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="font-semibold">Select size</h2>
-        <span className="text-neutral-500">Men&apos;s / Women&apos;s US</span>
+        <span className="text-neutral-500">US sizes</span>
+      </div>
+      <div role="tablist" aria-label="Size type" className="mb-3 flex gap-2">
+        {(["men", "women"] as const).map((g) => (
+          <button
+            key={g}
+            type="button"
+            role="tab"
+            aria-selected={gender === g}
+            onClick={() => setGender(g)}
+            className={`h-9 rounded-full border px-4 ${
+              gender === g
+                ? "border-neutral-100 bg-neutral-100 font-semibold"
+                : "border-neutral-300 bg-white"
+            }`}
+          >
+            {g === "men" ? "Men's" : "Women's"}
+          </button>
+        ))}
       </div>
       {error && (
         <p role="alert" className="mb-3 font-semibold">
           Please select a size.
         </p>
       )}
-      <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Size">
+      <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={`${gender === "men" ? "Men's" : "Women's"} size`}>
         {sizes.map((s) => {
           const isSelected = selected === s.sku;
           return (
@@ -169,7 +188,7 @@ function SizeGrid({
               aria-disabled={!s.inStock}
               disabled={!s.inStock}
               onClick={() => onSelect(s.sku)}
-              className={`relative flex h-11 flex-col items-center justify-center overflow-hidden rounded-full border bg-white leading-4 ${
+              className={`relative flex h-11 flex-col items-center justify-center overflow-hidden rounded-full border bg-white ${
                 !s.inStock
                   ? "border-neutral-200 text-neutral-400"
                   : isSelected
@@ -177,8 +196,7 @@ function SizeGrid({
                     : "border-neutral-300 text-black active:border-black"
               }`}
             >
-              <span>M {s.sizeMen}</span>
-              <span className={s.inStock ? "text-neutral-500" : ""}>W {s.sizeWomen}</span>
+              <span>{gender === "men" ? s.sizeMen : s.sizeWomen}</span>
               {!s.inStock && (
                 <>
                   <span className="sr-only">Sold out</span>
