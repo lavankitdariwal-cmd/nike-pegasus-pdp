@@ -198,7 +198,7 @@ function SizeGrid({
             >
               <span>{gender === "men" ? s.sizeMen : s.sizeWomen}</span>
               {s.inStock && s.status === "low_stock" && (
-                <span className="text-[11px] leading-3 text-red-600">Only few left</span>
+                <span className="text-[9px] leading-3 text-red-600">Only few left</span>
               )}
               {!s.inStock && (
                 <>
@@ -328,7 +328,7 @@ export default function Pdp() {
         <h1 className="text-xl font-semibold leading-7">{product.name}</h1>
         <p className="text-neutral-500">{color.name}</p>
         <div className="mt-3 flex items-center gap-2">
-          <span className="font-semibold">{fmt(salePrice)}</span>
+          <span className="text-xl font-semibold leading-7">{fmt(salePrice)}</span>
           <span className="text-neutral-500 line-through">{fmt(product.price)}</span>
           <span className="rounded-full bg-green-100 px-2 font-semibold text-green-800">
             {product.offerPercent}% off
