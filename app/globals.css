@@ -3,6 +3,8 @@
 /*
   Type system: two sizes (14px, 20px) and two weights (400, 600).
   Font: SF Pro on Apple devices via the system font stack.
+  No web font is loaded, so there is no font swap. If one is added later, preload it,
+  use font-display: optional (or swap with size-adjust) and keep fixed heights on text rows.
 */
 @theme inline {
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",

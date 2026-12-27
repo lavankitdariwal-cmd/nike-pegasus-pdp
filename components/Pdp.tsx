@@ -330,9 +330,9 @@ export default function Pdp() {
       <Gallery images={color.images} alt={`${product.name} ${color.name}`} />
 
       <section className="px-4 pt-6">
-        <h1 className="text-xl font-semibold leading-7">{product.name}</h1>
-        <p className="text-neutral-500">{color.name}</p>
-        <div className="mt-3 flex items-center gap-2">
+        <h1 className="h-7 text-xl font-semibold leading-7">{product.name}</h1>
+        <p className="h-5 text-neutral-500">{color.name}</p>
+        <div className="mt-3 flex h-7 items-center gap-2">
           <span data-testid="price" className="text-xl font-semibold leading-7">{fmt(salePrice)}</span>
           <span className="text-neutral-500 line-through">{fmt(product.price)}</span>
           <span className="rounded-full bg-green-100 px-2 font-semibold text-green-800">

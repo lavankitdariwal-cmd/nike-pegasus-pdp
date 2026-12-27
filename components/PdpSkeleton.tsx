@@ -19,9 +19,9 @@ export default function PdpSkeleton() {
 
       {/* Name, color name, price + offer */}
       <div className="px-4 pt-6">
-        <div className={`h-7 w-3/5 ${bar}`} />
-        <div className={`mt-2 h-5 w-1/4 ${bar}`} />
-        <div className="mt-3 flex gap-2">
+        <div className="flex h-7 items-center"><div className={`h-5 w-3/5 ${bar}`} /></div>
+        <div className="flex h-5 items-center"><div className={`h-4 w-1/4 ${bar}`} /></div>
+        <div className="mt-3 flex h-7 items-center gap-2">
           <div className={`h-5 w-16 ${bar}`} />
           <div className={`h-5 w-14 ${bar}`} />
           <div className={`h-5 w-16 ${bar}`} />
