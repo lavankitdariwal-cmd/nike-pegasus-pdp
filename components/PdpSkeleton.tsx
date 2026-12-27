@@ -47,7 +47,12 @@ export default function PdpSkeleton() {
           <div className={`h-5 w-24 ${bar}`} />
           <div className={`h-5 w-32 ${bar}`} />
         </div>
-        <div className="grid grid-cols-4 gap-2">
+        {/* Men's / Women's toggle row: same height as the real page */}
+        <div className="mb-3 flex gap-2">
+          <div className={`h-9 w-20 ${bar}`} />
+          <div className={`h-9 w-24 ${bar}`} />
+        </div>
+        <div data-testid="size-grid" className="grid grid-cols-4 gap-2">
           {Array.from({ length: 26 }).map((_, i) => (
             <div key={i} className={`h-11 ${bar}`} />
           ))}

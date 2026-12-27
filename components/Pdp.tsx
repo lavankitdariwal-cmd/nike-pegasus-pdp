@@ -68,6 +68,10 @@ function Gallery({ images, alt }: { images: string[]; alt: string }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={src}
+            data-testid={i === 0 ? "main-photo" : undefined}
+            fetchPriority={i === 0 ? "high" : undefined}
+            width={1}
+            height={1}
             src={src}
             alt={`${alt}, view ${i + 1}`}
             className="h-full w-full shrink-0 snap-center bg-[#f1f1f1] object-contain"
@@ -176,7 +180,7 @@ function SizeGrid({
           Please select a size.
         </p>
       )}
-      <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={`${gender === "men" ? "Men's" : "Women's"} size`}>
+      <div data-testid="size-grid" className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={`${gender === "men" ? "Men's" : "Women's"} size`}>
         {sizes.map((s) => {
           const isSelected = selected === s.sku;
           return (
@@ -184,6 +188,7 @@ function SizeGrid({
               key={s.sku}
               type="button"
               role="radio"
+              data-testid={s.inStock ? "size-button" : "size-button-sold-out"}
               aria-checked={isSelected}
               aria-disabled={!s.inStock}
               disabled={!s.inStock}
@@ -328,7 +333,7 @@ export default function Pdp() {
         <h1 className="text-xl font-semibold leading-7">{product.name}</h1>
         <p className="text-neutral-500">{color.name}</p>
         <div className="mt-3 flex items-center gap-2">
-          <span className="text-xl font-semibold leading-7">{fmt(salePrice)}</span>
+          <span data-testid="price" className="text-xl font-semibold leading-7">{fmt(salePrice)}</span>
           <span className="text-neutral-500 line-through">{fmt(product.price)}</span>
           <span className="rounded-full bg-green-100 px-2 font-semibold text-green-800">
             {product.offerPercent}% off
