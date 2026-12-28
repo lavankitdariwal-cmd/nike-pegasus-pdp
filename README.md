@@ -21,8 +21,8 @@ Mobile, Slow 4G, measured on the live page on 28 Dec 2026 (Lighthouse 13.9.0, em
 
 | Category | Score |
 | --- | --- |
-| Performance | 99 |
-| Accessibility | 91 |
+| Performance | 100 |
+| Accessibility | 100 |
 | Best Practices | 100 |
 | SEO | 100 |
 
@@ -32,9 +32,20 @@ Mobile, Slow 4G, measured on the live page on 28 Dec 2026 (Lighthouse 13.9.0, em
 | Largest Contentful Paint | 1.6 s |
 | Total Blocking Time | 0 ms |
 | Cumulative Layout Shift | 0 |
-| Speed Index | 3.0 s |
+| Speed Index | 2.3 s |
 
 The speed budget (`speed-budget.json`) requires a performance score of at least 90, a size grid shift of 0 px and size buttons of at least 44 px.
+
+## Automatic speed budget check
+
+A GitHub Action (`.github/workflows/speed-budget.yml`) runs on every push and pull request. It builds the page and runs `scripts/check-speed-budget.mjs`, which reads `speed-budget.json` and fails the build when:
+
+- the Lighthouse performance score (mobile, Slow 4G, 4x CPU, 375 x 812 at 3x) is under 90,
+- the size grid moves at all while the page loads,
+- any size button is smaller than 44 px, or
+- a watched `data-testid` element is missing.
+
+Run it locally with `npm run check:budget` (needs Chrome and the app running on port 3000).
 
 ## Run it
 
