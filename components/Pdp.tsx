@@ -40,7 +40,7 @@ function Star({ filled }: { filled: boolean }) {
 
 function Stars({ value }: { value: number }) {
   return (
-    <span className="inline-flex" aria-label={`${value} out of 5`}>
+    <span className="inline-flex" role="img" aria-label={`${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} filled={i <= Math.round(value)} />
       ))}
@@ -157,13 +157,12 @@ function SizeGrid({
         <h2 className="font-semibold">Select size</h2>
         <span className="text-neutral-500">US sizes</span>
       </div>
-      <div role="tablist" aria-label="Size type" className="mb-3 flex gap-2">
+      <div role="group" aria-label="Size type" className="mb-3 flex gap-2">
         {(["men", "women"] as const).map((g) => (
           <button
             key={g}
             type="button"
-            role="tab"
-            aria-selected={gender === g}
+            aria-pressed={gender === g}
             onClick={() => setGender(g)}
             className={`h-9 rounded-full border px-4 ${
               gender === g
@@ -237,9 +236,11 @@ function TechSpecs() {
         {specTabs.map((t) => (
           <button
             key={t.id}
+            id={`spec-tab-${t.id}`}
             role="tab"
             type="button"
             aria-selected={t.id === active}
+            aria-controls="spec-panel"
             onClick={() => setActive(t.id)}
             className={`h-9 shrink-0 rounded-full border px-4 ${
               t.id === active
@@ -251,11 +252,13 @@ function TechSpecs() {
           </button>
         ))}
       </div>
-      <ul role="tabpanel" className="mt-4 list-disc space-y-2 pl-5">
-        {tab.items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+      <div id="spec-panel" role="tabpanel" aria-labelledby={`spec-tab-${tab.id}`} className="mt-4">
+        <ul className="list-disc space-y-2 pl-5">
+          {tab.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
@@ -326,7 +329,7 @@ export default function Pdp() {
   if (!ready) return <PdpSkeleton />;
 
   return (
-    <div className="mx-auto min-h-svh w-full min-w-[375px] max-w-[430px] bg-white pb-28 shadow-sm">
+    <main className="mx-auto min-h-svh w-full min-w-[375px] max-w-[430px] bg-white pb-28 shadow-sm">
       <Gallery images={color.images} alt={`${product.name} ${color.name}`} />
 
       <section className="px-4 pt-6">
@@ -385,6 +388,6 @@ export default function Pdp() {
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -3,13 +3,13 @@ const block = "animate-pulse bg-neutral-200";
 
 export default function PdpSkeleton() {
   return (
-    <div
-      role="status"
+    <main
       aria-busy="true"
-      aria-label="Loading product"
       className="mx-auto min-h-svh w-full min-w-[375px] max-w-[430px] bg-white pb-28 shadow-sm"
     >
-      <span className="sr-only">Loading</span>
+      <p role="status" className="sr-only">
+        Loading product
+      </p>
 
       {/* Images + review badge */}
       <div className={`relative h-[min(65svh,560px)] min-h-[420px] ${block}`}>
@@ -95,6 +95,6 @@ export default function PdpSkeleton() {
           <div className={`h-12 flex-1 ${bar}`} />
         </div>
       </div>
-    </div>
+    </main>
   );
 }
